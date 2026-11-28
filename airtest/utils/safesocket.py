@@ -48,29 +48,29 @@ class SafeSocket(object):
         return ret
 
     def recv_with_timeout(self, size, timeout=2):
+        previous_timeout = self.sock.gettimeout()
         self.sock.settimeout(timeout)
         try:
             ret = self.recv(size)
         except socket.timeout:
             ret = None
         finally:
-            self.sock.settimeout(None)
+            self.sock.settimeout(previous_timeout)
         return ret
 
     def recv_nonblocking(self, size):
+        previous_timeout = self.sock.gettimeout()
         self.sock.settimeout(0)
         try:
             ret = self.recv(size)
-        except(socket.error) as e:
-            #10035 no data when nonblocking
-            if e.args[0] == 10035: #errno.EWOULDBLOCK: 尼玛errno似乎不一致
+        except socket.error as e:
+            # POSIX and Windows report different codes when no data is ready.
+            if e.errno in (errno.EAGAIN, errno.EWOULDBLOCK, 10035):
                 ret = None
-            #10053 connection abort by client
-            #10054 connection reset by peer
-            elif e.args[0] in [10053, 10054]: #errno.ECONNABORTED:
-                raise
             else:
                 raise
+        finally:
+            self.sock.settimeout(previous_timeout)
         return ret
 
     def close(self):
