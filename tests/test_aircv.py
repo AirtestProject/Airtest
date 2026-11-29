@@ -5,12 +5,27 @@
 
 
 import unittest
-from airtest.aircv import imread
+import numpy as np
+from airtest.aircv import crop_image, imread
 from airtest.aircv.keypoint_matching import *  # noqa
 from airtest.aircv.keypoint_matching_contrib import *  # noqa
 from airtest.aircv.template_matching import *  # noqa
 from airtest.aircv.sift import find_sift
 from airtest.aircv.template import find_template, find_all_template
+
+
+class TestCropImage(unittest.TestCase):
+    def test_crop_to_image_edges(self):
+        image = np.arange(3 * 4 * 3, dtype=np.uint8).reshape(3, 4, 3)
+        np.testing.assert_array_equal(crop_image(image, (0, 0, 4, 3)), image)
+        np.testing.assert_array_equal(crop_image(image, (1, 0, 3, 2)), image[:2, 1:3])
+        np.testing.assert_array_equal(crop_image(image, (3, 2, 4, 3)), image[-1:, -1:])
+
+    def test_crop_clips_outside_image(self):
+        image = np.arange(12).reshape(3, 4)
+        np.testing.assert_array_equal(crop_image(image, (-1, -1, 5, 4)), image)
+        self.assertEqual(crop_image(image, (4, 0, 6, 2)).shape, (2, 0))
+        self.assertEqual(crop_image(image, (0, 3, 2, 6)).shape, (0, 2))
 
 
 class TestAircv(unittest.TestCase):
