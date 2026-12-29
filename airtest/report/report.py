@@ -196,7 +196,7 @@ class LogToHtml(object):
                 screen['confidence'] = cv_result['confidence']
                 break
 
-        if step["data"]["name"] in ["touch", "assert_exists", "wait", "exists"]:
+        if step["data"]["name"] in ["touch", "double_click", "assert_exists", "wait", "exists"]:
             # 将图像匹配得到的pos修正为最终pos
             if self.is_pos(step["data"].get("ret")):
                 display_pos = step["data"]["ret"]
