@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 import os
 import unittest
+from unittest.mock import patch
 from airtest.core.android.android import ADB
 from airtest.core.helper import G
 from airtest.core.settings import Settings as ST
@@ -9,6 +10,21 @@ from airtest.core.helper import set_logdir
 from airtest.__main__ import main as main_parser
 from airtest.report.report import LogToHtml, simple_report, DEFAULT_LOG_DIR, DEFAULT_LOG_FILE, HTML_FILE
 from testconf import DIR, OWL, try_remove
+
+
+class TestReportScreen(unittest.TestCase):
+
+    def test_double_click_uses_final_position(self):
+        report = LogToHtml(OWL)
+        report.log = [
+            {"tag": "function", "depth": 2, "time": 1,
+             "data": {"name": "try_log_screen", "ret": "screen.jpg"}},
+            {"tag": "function", "depth": 1, "time": 2,
+             "data": {"name": "double_click", "call_args": {"v": [0.25, 0.5]}, "ret": [160, 200]}},
+        ]
+        with patch.object(report, "get_thumbnail"):
+            step = report._analyse()[0]
+        self.assertEqual(step["screen"]["pos"], [[160, 200]])
 
 
 class TestReport(unittest.TestCase):
